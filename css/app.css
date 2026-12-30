@@ -422,3 +422,28 @@ dialog.var-info .dialog-head { padding: 0 0 8px; }
 /* Mapbox wordmark (from mapbox-gl.css), required by Mapbox's terms. */
 .mapbox-logo { display: block; width: 88px; height: 23px; background-repeat: no-repeat;
   background-image: url("../icons/mapbox-logo.svg?v=156"); }
+
+/* ---------- Chart / map switch and map view ---------- */
+.view-switch { display: flex; gap: 4px; margin-bottom: 6px; }
+.view-switch .btn.active, .map-controls .btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+#results.map-mode > .toolbar, #results.map-mode > #status, #results.map-mode > .charts-wrap, #results.map-mode > .rangebar { display: none !important; }
+.map-controls { display: flex; flex-direction: column; gap: 6px; }
+.map-dur, .map-endrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.map-custom { display: inline-flex; gap: 4px; align-items: center; }
+.map-custom input { width: 64px; }
+.map-endrow .dt { display: inline-flex; gap: 4px; }
+.map-endrow .dt input[type="date"] { width: 9.5em; flex: 0 0 auto; }
+.map-endrow .dt select { width: 5.4em; flex: 0 0 auto; }
+.map-endrow #map-var { width: auto; flex: 0 1 auto; }
+.map-endrow .btn.icon { width: 30px; }
+#map-when { margin: 0; }
+.rainmap-wrap { position: relative; margin-top: 6px; }
+#rainmap { height: min(70vh, 560px); border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); }
+.map-here { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 500; }
+.map-legend { margin-top: 6px; }
+.map-legend .lg-title { color: var(--muted); margin-bottom: 4px; }
+.map-legend .lg-rows { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.map-legend .lg-item { display: inline-flex; align-items: center; gap: 5px; }
+.map-legend .sw { width: 16px; height: 12px; border-radius: 3px; display: inline-block; }
+.map-legend .sw.none { border: 1px dashed var(--muted); }
+

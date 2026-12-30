@@ -10,10 +10,10 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=156">
+  <link rel="stylesheet" href="css/app.css?v=157">
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
-  <script type="module" src="js/app.js?v=156"></script>
+  <script type="module" src="js/app.js?v=157"></script>
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -150,6 +150,46 @@
 
   <main>
     <section id="results">
+      <!-- Chart or map of the data -->
+      <div id="view-switch" class="view-switch" role="group" aria-label="Show the data as a chart or a map">
+        <button type="button" class="btn small active" data-results="chart" aria-pressed="true">📈 Chart</button>
+        <button type="button" class="btn small" data-results="map" aria-pressed="false">🗺️ Map</button>
+      </div>
+      <!-- Map view (js/mapview.js): a grid around the place, summed over a duration, in 5 fixed classes -->
+      <div id="mapview" hidden>
+        <div class="map-controls">
+          <div id="map-dur" class="map-dur" role="group" aria-label="Duration">
+            <button type="button" class="btn small" data-h="12">12 h</button>
+            <button type="button" class="btn small active" data-h="24">24 h</button>
+            <button type="button" class="btn small" data-h="48">2 d</button>
+            <button type="button" class="btn small" data-h="72">3 d</button>
+            <button type="button" class="btn small" data-h="168">1 w</button>
+            <button type="button" class="btn small" data-h="custom">Custom</button>
+            <span id="map-custom" class="row map-custom" hidden>
+              <input id="map-qty" type="number" min="1" max="744" step="1" value="5" inputmode="numeric" aria-label="Custom duration">
+              <select id="map-qty-unit" aria-label="Custom duration unit"><option value="h">hours</option><option value="d" selected>days</option></select>
+            </span>
+          </div>
+          <div class="map-endrow">
+            <button type="button" id="map-prev" class="btn small icon" title="Previous period" aria-label="Previous period">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <div class="row dt" id="map-end" title="End of the period"><input type="date" required aria-label="End date"><select aria-label="End time"></select></div>
+            <button type="button" id="map-next" class="btn small icon" title="Next period" aria-label="Next period">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+            <button type="button" id="map-now" class="btn small active" title="End now">Now</button>
+            <select id="map-var" aria-label="Variable shown on the map" hidden></select>
+          </div>
+          <p id="map-when" class="muted small"></p>
+        </div>
+        <div id="map-status" class="status" role="status"></div>
+        <div class="rainmap-wrap">
+          <div id="rainmap"></div>
+          <button type="button" id="map-here" class="btn small primary map-here" hidden>Load this area</button>
+        </div>
+        <div id="map-legend" class="map-legend small"></div>
+      </div>
       <div class="toolbar">
         <div id="view-btns" class="view-btns" role="group" aria-label="Chart time window and range of the totals" hidden>
           <!-- Targets: the buttons after them act on the view (eye), on the range of the totals (chart), or both -->

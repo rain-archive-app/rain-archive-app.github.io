@@ -9,6 +9,9 @@ using the free [Open-Meteo](https://open-meteo.com/) historical weather API.
 - Values: one total/mean over the whole period, per day, or per hour
 - Charts: one synced chart per variable, or a combined chart; tap/hover for values, pinch/wheel to zoom, drag to pan;
   period total/mean in each chart title; quick views Period / 1 d / 3 d / 1 w; panning to the left end loads earlier data
+- Map view: a grid of points around the place (0.1°, about 100 km across), summed or averaged over
+  12 h / 24 h / 2 d / 3 d / 1 w or a custom duration up to a chosen end, in 5 fixed colour classes set for each
+  variable (for totals, for each duration; custom durations interpolated). About 117 Open-Meteo calls per map.
 - Units: mm/cm/in, °C/°F, km/h, m/s, mph, kn, hPa…
 - Advanced: force a reanalysis model (ERA5, ERA5-Land, ECMWF IFS, CERRA)
 

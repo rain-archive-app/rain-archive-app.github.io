@@ -1,5 +1,5 @@
 ﻿// Time-zone helpers, Open-Meteo requests and aggregation.
-import { VAR_BY_KEY, baseUnit, displayUnit, convert } from './vars.js?v=156';
+import { VAR_BY_KEY, baseUnit, displayUnit, convert } from './vars.js?v=157';
 
 const ARCHIVE = 'https://archive-api.open-meteo.com/v1/archive';
 const FORECAST = 'https://api.open-meteo.com/v1/forecast';
@@ -145,7 +145,8 @@ function callWeight(url) {
   const vars = (q.get('hourly') || '').split(',').filter(Boolean).length;
   let days = Number(q.get('forecast_days')) || 1;
   if (q.get('start_date') && q.get('end_date')) days = (Date.parse(q.get('end_date')) - Date.parse(q.get('start_date'))) / 86400e3 + 1;
-  return Math.max(1, Math.ceil(vars / 10)) * Math.max(1, Math.ceil(days / 14));
+  const places = (q.get('latitude') || '').split(',').length; // several places in one request count once each
+  return places * Math.max(1, Math.ceil(vars / 10)) * Math.max(1, Math.ceil(days / 14));
 }
 function noteCall(url) {
   if (!/open-meteo\.com/.test(url)) return;
@@ -573,3 +574,67 @@ export function aggregate(raw, keys, mode, units, cumFromMs = -Infinity) {
     fc: buckets.map((b) => b.idx.some((i) => times[i] > nowSec)), // bars holding forecast hours
   };
 }
+
+// ---------- Several places at once (map view) ----------
+
+/**
+ * Hourly values of one variable for many places, in as few requests as possible (Open-Meteo takes
+ * lists of coordinates), over (startSec, endSec] — same rules as fetchHourly: archive, recent gaps
+ * filled from the forecast in Auto mode, forecast for the future.
+ * Returns { times: [sec], values: [per place: [number|null]] } (base units).
+ */
+export async function fetchGridHourly({ points, key, startSec, endSec, model, tz, signal }) {
+  const n = Math.max(0, Math.round((endSec - startSec) / HOUR));
+  const times = Array.from({ length: n }, (_, i) => startSec + (i + 1) * HOUR);
+  const pos = new Map(times.map((t, i) => [t, i]));
+  const values = points.map(() => Array(n).fill(null));
+  const url = (base, d0, d1, m) => {
+    const q = new URLSearchParams({
+      latitude: points.map((p) => p.lat).join(','), longitude: points.map((p) => p.lon).join(','),
+      start_date: d0, end_date: d1,
+      hourly: (base === FORECAST ? withShowers([key]) : [key]).join(','),
+      timezone: tz, timeformat: 'unixtime',
+    });
+    if (m && m !== 'best_match') q.set('models', m);
+    return `${base}?${q}`;
+  };
+  // One place gives an object, several an array, in the order of the coordinates.
+  const put = (body, base, from, to) => {
+    (Array.isArray(body) ? body : [body]).forEach((j, p) => {
+      if (!values[p] || !j?.hourly) return;
+      j.hourly.time.forEach((t, i) => {
+        if (t <= from || t > to) return;
+        const r = pos.get(t);
+        if (r == null || values[p][r] != null) return;
+        const v = base === FORECAST ? fcValue(j.hourly, key, i) : j.hourly[key]?.[i];
+        if (v != null) values[p][r] = v;
+      });
+    });
+  };
+  const nowSec = Date.now() / 1000;
+  const archLimit = zonedToUnix(`${new Date(nowSec * 1000).toISOString().slice(0, 10)}T23:00`, tz);
+  const pastEnd = Math.min(endSec, floorLocalHour(nowSec, tz), archLimit);
+  if (startSec < pastEnd) {
+    put(await getJSON(url(ARCHIVE, localDate(startSec + HOUR, tz), localDate(pastEnd, tz), model), signal), ARCHIVE, startSec, pastEnd);
+  }
+  // Auto mode: recent hours not yet in the archive, from the forecast API (best effort).
+  if (model === 'best_match') {
+    const oldest = nowSec - (FORECAST_PAST_DAYS - 1) * 86400;
+    let a = -1, b = -1;
+    times.forEach((t, i) => {
+      if (t < oldest || t > pastEnd) return;
+      if (values.some((row) => row[i] == null)) { if (a < 0) a = i; b = i; }
+    });
+    if (a >= 0) {
+      try {
+        put(await getJSON(url(FORECAST, localDate(times[a], tz), localDate(times[b], tz), null), signal), FORECAST, times[a] - 1, times[b]);
+      } catch (e) { if (e.name === 'AbortError') throw e; }
+    }
+  }
+  if (endSec > pastEnd) {
+    const from = Math.max(startSec, pastEnd);
+    put(await getJSON(url(FORECAST, localDate(from + HOUR, tz), localDate(endSec, tz), null), signal), FORECAST, from, endSec);
+  }
+  return { times, values };
+}
+

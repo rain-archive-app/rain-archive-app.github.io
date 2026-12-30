@@ -1,14 +1,15 @@
 ﻿import {
   VARS, VAR_BY_KEY, QUICK_VARS, FAMILIES, MODELS, IFS_FROM, pre2017Source, defaultUnits, displayUnit, decimals, wmoLabel, compass,
-} from './vars.js?v=156';
+} from './vars.js?v=157';
 import {
   HOUR, STEP_MS, STEPS, FORECAST_DAYS, bucketBounds, searchPlaces, parseCoords, resolvePoint, getElevation, fetchHourly, fetchEnsemble, addEnsembleBands, aggregate,
   zonedToUnix, unixToZonedInput, floorLocalHour, wallMs, tzOffset, fmtWall, fmtDuration,
   DURATION_UNITS, subtractDuration, bestDuration, apiUsage, API_LIMITS,
-} from './data.js?v=156';
-import { renderCharts, renderEmpty, disposeCharts, resizeCharts, setZoom, chartRange, boundStep, totalLabelBoxes, exportCharts, chartModeIcon } from './charts.js?v=156';
-import { createRangeBar } from './rangebar.js?v=156';
-import { initAccount, pushFavorites, isSignedIn } from './account.js?v=156';
+} from './data.js?v=157';
+import { renderCharts, renderEmpty, disposeCharts, resizeCharts, setZoom, chartRange, boundStep, totalLabelBoxes, exportCharts, chartModeIcon } from './charts.js?v=157';
+import { createRangeBar } from './rangebar.js?v=157';
+import { initAccount, pushFavorites, isSignedIn } from './account.js?v=157';
+import { addBaseLayers, initMapView, showMapView, onAppChange } from './mapview.js?v=157';
 
 const $ = (id) => document.getElementById(id);
 
@@ -43,9 +44,6 @@ document.querySelectorAll('.dt').forEach((el) => {
   }
 });
 const STORE_KEY = 'rain-archive-state';
-// Mapbox style (made in Mapbox Studio) and public access token (free plan, no card on file).
-const MAPBOX_STYLE = 'gregstigli/cmvs4zctk002y01qodrec93a9';
-const MAPBOX_TOKEN = 'pk.eyJ1IjoiZ3JlZ3N0aWdsaSIsImEiOiJjbXZzMW5kbTIwMTl6MnhzMXM1ZG41NXQ1In0.8mstinjO817aFMV3ZMJ2Gg';
 const MIN_DATE = Date.UTC(1940, 0, 1) / 1000;
 const MAX_SPAN_DAYS = 366 * 20;
 
@@ -530,48 +528,7 @@ function openMap(opts = {}) {
   dlg.showModal();
   if (!map) {
     map = L.map('map', { worldCopyJump: true });
-    // Our Mapbox Studio style, served as raster tiles (Static Tiles API). 512 px tiles: a quarter of
-    // the requests counted against the monthly quota. If Mapbox stops answering (quota used up,
-    // token refused), the map falls back to OpenTopoMap.
-    const topo = L.tileLayer(`https://api.mapbox.com/styles/v1/${MAPBOX_STYLE}/tiles/512/{z}/{x}/{y}?access_token=${MAPBOX_TOKEN}`, {
-      tileSize: 512, zoomOffset: -1, minZoom: 1, maxZoom: 19, crossOrigin: true,
-      attribution: '<a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">© Mapbox</a> '
-        + '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> '
-        + '<a href="https://www.mapbox.com/map-feedback/" target="_blank" rel="noopener"><strong>Improve this map</strong></a>',
-    }).addTo(map);
-    // Mapbox's terms require their wordmark on maps showing their tiles.
-    const logo = L.control({ position: 'bottomleft' });
-    logo.onAdd = () => L.DomUtil.create('div', 'mapbox-logo-wrap');
-    logo.addTo(map);
-    logo.getContainer().innerHTML = '<a class="mapbox-logo" href="https://www.mapbox.com/" target="_blank" rel="noopener" aria-label="Mapbox"></a>';
-    topo.on('add', () => logo.addTo(map));
-    topo.on('remove', () => logo.remove());
-    // Other base maps, picked with the layers button (top right). Each one is enlarged past its
-    // last real zoom level (maxNativeZoom) instead of showing blank tiles.
-    const osmAttr = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-    const otm = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, maxNativeZoom: 17, subdomains: 'abc',
-      attribution: `${osmAttr}, SRTM · style © <a href="https://opentopomap.org/">OpenTopoMap</a> (CC BY-SA)`,
-    });
-    const bases = {
-      'Mapbox topo': topo,
-      OpenTopoMap: otm,
-      OpenStreetMap: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: osmAttr }),
-      'Satellite (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics' }),
-      'Switzerland · swisstopo': L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg', {
-        maxZoom: 19, attribution: '© swisstopo' }),
-      'France · IGN': L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png', {
-        maxZoom: 19, attribution: '© IGN' }),
-    };
-    const layers = L.control.layers(bases, null, { position: 'topright' }).addTo(map);
-    map.on('baselayerchange', () => layers.collapse());
-    let tileErrors = 0;
-    topo.on('tileerror', () => {
-      if (++tileErrors < 4 || !map.hasLayer(topo)) return;
-      map.removeLayer(topo);
-      otm.addTo(map);
-    });
+    addBaseLayers(map); // Mapbox style, other base maps in the layers button (mapview.js)
     favLayer = L.layerGroup().addTo(map);
     map.on('click', (e) => { const p = e.latlng.wrap(); pickPoint(p.lat, p.lng); });
   }
@@ -864,7 +821,7 @@ function renderUnits() {
     label.firstChild.textContent = fam.label;
     const sel = label.lastChild;
     fam.units.forEach((u) => sel.add(new Option(u, u, false, u === state.units[f])));
-    sel.onchange = () => { state.units[f] = sel.value; save(); renderResults(); };
+    sel.onchange = () => { state.units[f] = sel.value; save(); renderResults(); onAppChange(); };
     box.append(label);
   }
 }
@@ -900,6 +857,7 @@ function setStatus(msg, kind = '') {
 
 let fetchTimer, fetchAbort;
 function scheduleFetch(delay = 400) {
+  onAppChange(); // the map view follows the place, variables and model
   clearTimeout(fetchTimer);
   fetchTimer = setTimeout(doFetch, delay);
 }
@@ -2143,6 +2101,29 @@ new ResizeObserver(([e]) => {
 }).observe($('charts'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderResults());
 
+// ---------- Chart / map switch ----------
+// The map shows the grid around the place over 12 h … 1 week (mapview.js); the chart part is hidden
+// meanwhile and comes back as it was.
+
+function setResultsView(view) {
+  state.resultsView = view;
+  save();
+  const isMap = view === 'map';
+  for (const b of document.querySelectorAll('#view-switch [data-results]')) {
+    const on = b.dataset.results === view;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
+  }
+  $('results').classList.toggle('map-mode', isMap); // CSS hides the chart part
+  $('mapview').hidden = !isMap;
+  showMapView(isMap);
+  if (!isMap) onResize();
+}
+$('view-switch').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-results]');
+  if (b && b.dataset.results !== (state.resultsView || 'chart')) setResultsView(b.dataset.results);
+});
+
 // ---------- Boot ----------
 
 load();
@@ -2154,6 +2135,10 @@ renderVars();
 renderUnits();
 renderModels();
 updateTabs();
+initMapView({
+  getLoc: () => state.loc, getVars: () => state.vars, getUnits: () => state.units, getModel: () => state.model,
+});
+if (state.resultsView === 'map') setResultsView('map');
 scheduleFetch(0);
 initAccount({
   box: $('account'),
