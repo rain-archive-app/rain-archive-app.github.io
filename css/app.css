@@ -438,7 +438,7 @@ dialog.var-info .dialog-head { padding: 0 0 8px; }
 .map-endrow .btn.icon { width: 30px; }
 #map-when { margin: 0; }
 .rainmap-wrap { position: relative; margin-top: 6px; }
-#rainmap { height: min(70vh, 560px); border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); }
+#rainmap { height: max(260px, calc(100dvh - 250px)); border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); }
 .map-here { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 500; }
 .map-legend { margin-top: 6px; }
 .map-legend .lg-title { color: var(--muted); margin-bottom: 4px; }
@@ -466,4 +466,28 @@ dialog.var-info .dialog-head { padding: 0 0 8px; }
 .map-classes .lg-body { padding-bottom: 6px; }
 .map-readout { background: rgba(255, 255, 255, .9); color: #1b2430; border-radius: 6px; padding: 3px 8px; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
 .rain-overlay { pointer-events: none; }
+
+/* Map mode: compact controls, the timeline always on screen */
+.view-switch .btn.small { min-height: 26px; padding: 1px 8px; font-size: 12px; border-radius: 6px; }
+.view-switch { margin-bottom: 4px; }
+.map-controls { gap: 3px; }
+.map-dur, .map-endrow { gap: 3px; }
+.map-controls .btn.small { min-height: 26px; padding: 1px 7px; font-size: 12px; border-radius: 6px; }
+.map-controls .btn.small.icon { width: 26px; padding: 0; }
+.map-controls .btn.icon svg { width: 14px; height: 14px; }
+.map-controls input, .map-controls select { min-height: 26px; padding: 1px 5px; font-size: 12px; border-radius: 6px; }
+.map-endrow .dt input[type="date"] { width: 8.6em; }
+.map-endrow .dt select { width: 5.6em; }
+.map-custom input { width: 3.6em; }
+#map-when { font-size: 11px; line-height: 1.2; }
+#map-status:empty { display: none; }
+.rainmap-wrap { margin-top: 4px; }
+.map-timeline { position: sticky; bottom: 0; z-index: 600; background: var(--bg); margin-top: 0; padding: 2px 0 2px; gap: 6px; }
+.map-timeline .btn.icon { width: 28px; min-height: 26px; margin-top: 9px; font-size: 11px; }
+.tl-track { padding-top: 12px; padding-bottom: 14px; }
+#map-slider { margin: 2px 0 0; height: 16px; }
+.tl-ticks { top: 30px; height: 12px; font-size: 10px; }
+.tl-ticks .tick.now { height: 20px; top: -20px; }
+.tl-ticks .tick.now span { top: -12px; font-size: 10px; }
+.map-legend { margin-top: 2px; font-size: 11px; }
 

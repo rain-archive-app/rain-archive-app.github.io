@@ -1,7 +1,7 @@
 ﻿// Service worker: cache the app shell and CDN libraries; weather/geocoding APIs always go to the network.
 // Bump VERSION together with the ?v= tags in index.html and the js imports.
-const VERSION = 'rain-archive-v159';
-const V = '?v=159';
+const VERSION = 'rain-archive-v160';
+const V = '?v=160';
 const SHELL = [
   './',
   'index.html',
