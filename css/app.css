@@ -458,7 +458,8 @@ dialog.var-info .dialog-head { padding: 0 0 8px; }
 .tl-track { padding-top: 16px; }
 .map-timeline .btn.icon { margin-top: 14px; }
 .map-classes { background: rgba(255, 255, 255, .88); color: #1b2430; border-radius: 8px; padding: 4px 6px; font-size: 11px; line-height: 1.1; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
-.map-classes .lg-head { border: 0; background: none; font: inherit; font-weight: 600; padding: 2px 0; cursor: pointer; color: inherit; }
+.map-classes .lg-head { border: 0; background: none; font: inherit; font-weight: 600; padding: 6px 4px; min-width: 44px; min-height: 32px; cursor: pointer; color: inherit; }
+.map-classes { position: relative; z-index: 1000; }
 .map-classes .lg-row { display: flex; align-items: flex-end; gap: 4px; }
 .map-classes .sw { width: 18px; height: 14px; display: inline-block; }
 .map-classes .lb { transform: translateY(6px); min-width: 2.2em; }

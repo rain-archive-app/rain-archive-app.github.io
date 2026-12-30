@@ -1,10 +1,10 @@
 // Map view: the data of a grid of points around the place (~5 km apart), summed (or averaged) over
 // 12 h, 24 h, 2 d, 3 d, 1 w or a custom duration, drawn smoothly (bilinear interpolation) in fixed
 // colour classes, with a timeline to move the end of the window hour by hour.
-import { VAR_BY_KEY, baseUnit, displayUnit, convert, decimals } from './vars.js?v=158';
+import { VAR_BY_KEY, baseUnit, displayUnit, convert, decimals } from './vars.js?v=159';
 import {
   HOUR, FORECAST_DAYS, fetchGridHourly, floorLocalHour, wallMs, fmtWall, zonedToUnix, unixToZonedInput,
-} from './data.js?v=158';
+} from './data.js?v=159';
 
 const $ = (id) => document.getElementById(id);
 
@@ -324,8 +324,8 @@ function updateReadout() {
   const val = valueAt(shown, r, c);
   const v = VAR_BY_KEY[varKey];
   const unit = displayUnit(v, ctx.getUnits());
-  el.hidden = false;
-  el.textContent = val == null ? 'Outside the loaded area' : `${convert(val, baseUnit(v), unit).toFixed(decimals(unit))} ${unit}`;
+  el.hidden = val == null; // outside the loaded area
+  el.textContent = val == null ? '' : `${convert(val, baseUnit(v), unit).toFixed(decimals(unit))} ${unit}`;
 }
 
 // ---------- Loading ----------
@@ -437,10 +437,10 @@ function ensureMap() {
   if (map) return;
   map = L.map('rainmap', { worldCopyJump: true, zoomSnap: 0.5 });
   addBaseLayers(map);
-  legendCtl = L.control({ position: 'bottomleft' });
+  legendCtl = L.control({ position: 'topleft' }); // under the zoom buttons, clear of the credits and the Mapbox logo
   legendCtl.onAdd = () => { const d = L.DomUtil.create('div', 'map-classes'); L.DomEvent.disableClickPropagation(d); return d; };
   legendCtl.addTo(map);
-  readoutCtl = L.control({ position: 'topleft' });
+  readoutCtl = L.control({ position: 'topright' });
   readoutCtl.onAdd = () => { const d = L.DomUtil.create('div', 'map-readout'); d.hidden = true; return d; };
   readoutCtl.addTo(map);
   map.on('mousemove click', (e) => { probe = e.latlng; updateReadout(); });
