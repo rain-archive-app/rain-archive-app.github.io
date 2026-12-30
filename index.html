@@ -10,10 +10,10 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=157">
+  <link rel="stylesheet" href="css/app.css?v=158">
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
-  <script type="module" src="js/app.js?v=157"></script>
+  <script type="module" src="js/app.js?v=158"></script>
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -155,7 +155,7 @@
         <button type="button" class="btn small active" data-results="chart" aria-pressed="true">📈 Chart</button>
         <button type="button" class="btn small" data-results="map" aria-pressed="false">🗺️ Map</button>
       </div>
-      <!-- Map view (js/mapview.js): a grid around the place, summed over a duration, in 5 fixed classes -->
+      <!-- Map view (js/mapview.js): a grid around the place, summed over a duration, in fixed classes, with a timeline -->
       <div id="mapview" hidden>
         <div class="map-controls">
           <div id="map-dur" class="map-dur" role="group" aria-label="Duration">
@@ -187,6 +187,13 @@
         <div class="rainmap-wrap">
           <div id="rainmap"></div>
           <button type="button" id="map-here" class="btn small primary map-here" hidden>Load this area</button>
+        </div>
+        <div class="map-timeline">
+          <button type="button" id="map-play" class="btn small icon" aria-pressed="false" title="Play: move the end hour by hour" aria-label="Play">▶</button>
+          <div class="tl-track">
+            <input id="map-slider" type="range" aria-label="End of the window">
+            <div id="map-ticks" class="tl-ticks"></div>
+          </div>
         </div>
         <div id="map-legend" class="map-legend small"></div>
       </div>

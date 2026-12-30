@@ -1,5 +1,5 @@
 ﻿// Time-zone helpers, Open-Meteo requests and aggregation.
-import { VAR_BY_KEY, baseUnit, displayUnit, convert } from './vars.js?v=157';
+import { VAR_BY_KEY, baseUnit, displayUnit, convert } from './vars.js?v=158';
 
 const ARCHIVE = 'https://archive-api.open-meteo.com/v1/archive';
 const FORECAST = 'https://api.open-meteo.com/v1/forecast';
@@ -583,7 +583,11 @@ export function aggregate(raw, keys, mode, units, cumFromMs = -Infinity) {
  * filled from the forecast in Auto mode, forecast for the future.
  * Returns { times: [sec], values: [per place: [number|null]] } (base units).
  */
+// Recent periods (the last 3 months) in Auto mode come from the forecast API, which keeps the
+// past of its high-resolution models (ICON-CH, AROME, ICON-D2… 1–2 km where they exist), sharper
+// than the archive's 9 km.
 export async function fetchGridHourly({ points, key, startSec, endSec, model, tz, signal }) {
+  if (model === 'best_match' && startSec > Date.now() / 1000 - (FORECAST_PAST_DAYS - 2) * 86400) model = 'forecast';
   const n = Math.max(0, Math.round((endSec - startSec) / HOUR));
   const times = Array.from({ length: n }, (_, i) => startSec + (i + 1) * HOUR);
   const pos = new Map(times.map((t, i) => [t, i]));
@@ -613,7 +617,7 @@ export async function fetchGridHourly({ points, key, startSec, endSec, model, tz
   };
   const nowSec = Date.now() / 1000;
   const archLimit = zonedToUnix(`${new Date(nowSec * 1000).toISOString().slice(0, 10)}T23:00`, tz);
-  const pastEnd = Math.min(endSec, floorLocalHour(nowSec, tz), archLimit);
+  const pastEnd = model === 'forecast' ? startSec : Math.min(endSec, floorLocalHour(nowSec, tz), archLimit);
   if (startSec < pastEnd) {
     put(await getJSON(url(ARCHIVE, localDate(startSec + HOUR, tz), localDate(pastEnd, tz), model), signal), ARCHIVE, startSec, pastEnd);
   }
