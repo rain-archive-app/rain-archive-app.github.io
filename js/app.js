@@ -1,15 +1,15 @@
 ﻿import {
   VARS, VAR_BY_KEY, QUICK_VARS, FAMILIES, MODELS, IFS_FROM, pre2017Source, defaultUnits, displayUnit, decimals, wmoLabel, compass,
-} from './vars.js?v=160';
+} from './vars.js?v=161';
 import {
   HOUR, STEP_MS, STEPS, FORECAST_DAYS, bucketBounds, searchPlaces, parseCoords, resolvePoint, getElevation, fetchHourly, fetchEnsemble, addEnsembleBands, aggregate,
   zonedToUnix, unixToZonedInput, floorLocalHour, wallMs, tzOffset, fmtWall, fmtDuration,
   DURATION_UNITS, subtractDuration, bestDuration, apiUsage, API_LIMITS,
-} from './data.js?v=160';
-import { renderCharts, renderEmpty, disposeCharts, resizeCharts, setZoom, chartRange, boundStep, totalLabelBoxes, exportCharts, chartModeIcon } from './charts.js?v=160';
-import { createRangeBar } from './rangebar.js?v=160';
-import { initAccount, pushFavorites, isSignedIn } from './account.js?v=160';
-import { addBaseLayers, initMapView, showMapView, onAppChange } from './mapview.js?v=160';
+} from './data.js?v=161';
+import { renderCharts, renderEmpty, disposeCharts, resizeCharts, setZoom, chartRange, boundStep, totalLabelBoxes, exportCharts, chartModeIcon } from './charts.js?v=161';
+import { createRangeBar } from './rangebar.js?v=161';
+import { initAccount, pushFavorites, isSignedIn } from './account.js?v=161';
+import { addBaseLayers, initMapView, showMapView, onAppChange } from './mapview.js?v=161';
 
 const $ = (id) => document.getElementById(id);
 

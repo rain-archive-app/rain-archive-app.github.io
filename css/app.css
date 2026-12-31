@@ -490,4 +490,8 @@ dialog.var-info .dialog-head { padding: 0 0 8px; }
 .tl-ticks .tick.now { height: 20px; top: -20px; }
 .tl-ticks .tick.now span { top: -12px; font-size: 10px; }
 .map-legend { margin-top: 2px; font-size: 11px; }
+/* The map is its own stacking layer: its controls and credits (z-index 800-1000 in Leaflet) stay
+   under the sticky timeline when the page scrolls. */
+.rainmap-wrap { isolation: isolate; z-index: 0; }
+#rainmap .leaflet-control-attribution { font-size: 9px; line-height: 1.3; }
 
